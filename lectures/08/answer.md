@@ -53,10 +53,12 @@
     テストは通るのに品質が落ちる変更を、PR の画面で止められた。
   - PR の画面には「Able to merge（Some non-required checks are failing）」と出て、✗ でもマージのボタンは押せた。
     止めるには、このチェックを「必須」にする設定が要る。
+  - 最後に提出したときもPRで品質ゲートが自動で走った。こちらはanswer.md しか変えていないため、結果は✓となった。
   - ゲートを変更する側が書き換えられないようにするには：
     - ブランチの保護（Settings → Rules）で、マージ前に PR を必須にし、品質ゲート（gate）が ✓ でないとマージできないようにする。
     - CODEOWNERS（.github/CODEOWNERS）に、.github/workflows/、data/eval/、app/gate.py の担当者を書き、
       ブランチの保護で「CODEOWNERS の承認を必須」にする。そうすると、エージェントや変更した本人が
       閾値や評価セットを緩める PR を出しても、担当者が承認しない限りマージできない。
   - つまずき：最初、GitHub の画面で lectures/08 フォルダを開いたまま Create new file を押したため、
-    ファイルが lectures/08/.github/workflows/ にできて動かなかった。Actions が読むのはリポジトリの一番上の .github/workflows/ だけ。
+    ファイルが lectures/08/.github/workflows/ にできて動かなかった。Actions が読むのはリポジトリの一番上の .github/workflows/ だけなので注意が必要。
+  　
