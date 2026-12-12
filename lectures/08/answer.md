@@ -14,7 +14,8 @@
 
 ## 宿題
 
-- 取り組んだレベル：基礎
+- 取り組んだレベル：基礎・発展
+【基礎】
 - やったこと：AIE_MODEL=gemini-3.1-flash-lite で同じゲートを --repeat 3 で実行し（3件×3回＝9回質問）、
   既定の gemini-3.5-flash-lite も同じく --repeat 3 で実行して、MLflow の Compare で比べた。
   条件で違ったのは model と model_version だけ（指示・ツール・索引・評価セット・判定方法は同じ）。
@@ -36,3 +37,26 @@
   - 評価セットは3件で、判定は出典の形を見るルールだけなので、回答の中身の正しさまでは比べていない。
   - 2つの run は同じ日（12/12）に、約30分違いで測った。速さは API の混み具合でも変わるので、
     日や時間帯を変えてもう一度測ると、より確かに判断できる。
+
+
+【発展】
+- やったこと：lectures/08/gate.yml を .github/workflows/gate.yml として lec08 に置き、
+  Actions の secret に GEMINI_API_KEY を登録した。lec08-gate-test ブランチで出典の指示の1行を消して push し、
+  自分の fork の lec08 への PR を作った。そのあと git revert で元に戻して push し、もう一度結果を見た。PR はマージせずに閉じた。
+- 結果：
+  - 指示を消したとき：✗（Failing after 27s）。段階0（テスト）は通り、段階1で
+    退行ケースの合格率 0.00・出典付与率 0.00・検索エラーの割合 0.00、
+    「[判定] 不合格：退行ケースのうち 3 件が不合格です」、exit code 1 で止まった。
+  - 元に戻したとき：✓。段階1は「[判定] 合格」（控えた値を書く）。
+- 気づき・疑問：
+  - 手元で echo $? で見た終了コード（不合格なら 1）を、GitHub が見て PR に ✗ を付けていた。
+    テストは通るのに品質が落ちる変更を、PR の画面で止められた。
+  - PR の画面には「Able to merge（Some non-required checks are failing）」と出て、✗ でもマージのボタンは押せた。
+    止めるには、このチェックを「必須」にする設定が要る。
+  - ゲートを変更する側が書き換えられないようにするには：
+    - ブランチの保護（Settings → Rules）で、マージ前に PR を必須にし、品質ゲート（gate）が ✓ でないとマージできないようにする。
+    - CODEOWNERS（.github/CODEOWNERS）に、.github/workflows/、data/eval/、app/gate.py の担当者を書き、
+      ブランチの保護で「CODEOWNERS の承認を必須」にする。そうすると、エージェントや変更した本人が
+      閾値や評価セットを緩める PR を出しても、担当者が承認しない限りマージできない。
+  - つまずき：最初、GitHub の画面で lectures/08 フォルダを開いたまま Create new file を押したため、
+    ファイルが lectures/08/.github/workflows/ にできて動かなかった。Actions が読むのはリポジトリの一番上の .github/workflows/ だけ。
